@@ -123,6 +123,9 @@ static int cmd_info(char *args){
 		}
 		printf("$eip\tex%08x\t%u\n",cpu.eip,cpu.eip);
 	}
+	else if (strcmp(args, "w") == 0) {
+    print_watchpoints();
+  }
 	return 0;
 }
 

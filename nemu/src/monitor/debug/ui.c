@@ -46,6 +46,10 @@ static int cmd_x(char *args);
 
 static int cmd_p(char *args);
 
+static int cmd_w(char *args);
+
+static int cmd_d(char *args);
+
 static struct {
 	char *name;
 	char *description;
@@ -59,7 +63,8 @@ static struct {
 	{"x","Find the value of the expression ExpR and use the result as the starting memory address to output n conecutive four bytes in hexadecimal format",cmd_x},
 	{"p","运算",cmd_p},
 	/* TODO: Add more commands */
-
+	{"w","Set a watchpoint",cmd_w},
+	{"d","Delete a watchpoint",cmd_d},
 };
 
 #define NR_CMD (sizeof(cmd_table) / sizeof(cmd_table[0]))
@@ -143,6 +148,44 @@ static int cmd_x(char *args){
 	}
 
 	printf("\n");
+	return 0;
+}
+
+static int cmd_w(char *args) {
+	if(args == NULL) {
+		printf("Usage: w EXPR\n");
+		return 0;
+	}
+	WP *wp = new_wp();
+	strcpy(wp->expr, args);
+	bool success;
+	wp->old_value = expr(args, &success);
+	if(!success) {
+		printf("Invalid expression for watchpoint\n");
+		free_wp(wp);
+	} else {
+		printf("Set watchpoint %d: %s (val = %u)\n", wp->NO, wp->expr, wp->old_value);
+	}
+	return 0;
+}
+
+static int cmd_d(char *args) {
+	if(args == NULL) {
+		printf("Usage: d N\n");
+		return 0;
+	}
+	int n;
+	if(sscanf(args,"%d",&n) != 1) {
+		printf("Usage: d N\n");
+		return 0;
+	}
+	WP *wp = find_wp(n);
+	if(wp) {
+		free_wp(wp);
+		printf("Deleted watchpoint %d\n", n);
+	} else {
+		printf("No watchpoint %d\n", n);
+	}
 	return 0;
 }
 

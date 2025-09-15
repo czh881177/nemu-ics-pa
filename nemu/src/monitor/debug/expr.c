@@ -26,7 +26,7 @@ static struct rule {
 
 	{" +",	NOTYPE},				// spaces
 	{"\\+", '+'},					// plus
-	{"==", EQ}						// equal
+	{"==", EQ},						// equal
 	{"\\-",'-'},					// minus
 	{"\\*",'*'},					// multiply
 	{"\\/",'/'},					// divide

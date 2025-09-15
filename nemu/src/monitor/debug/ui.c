@@ -63,7 +63,6 @@ static struct {
 };
 
 #define NR_CMD (sizeof(cmd_table) / sizeof(cmd_table[0]))
-sizeof(cmd_table[0]))
 static int cmd_p(char *args) 
 { bool success;
 	int i;

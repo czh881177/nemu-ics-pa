@@ -1,3 +1,4 @@
+#include "monitor/monitor.h"
 #include "monitor/watchpoint.h"
 #include "monitor/expr.h"
 
@@ -20,4 +21,63 @@ void init_wp_pool() {
 
 /* TODO: Implement the functionality of watchpoint */
 
+WP* new_wp() {
+	if (free_ == NULL) {
+		assert(0); 
+	}
+	WP *wp = free_;
+	free_ = free_->next;
+	wp->next = head;
+	head = wp;
+	return wp;
+}
+
+void free_wp(WP *wp) {
+	if (head == wp) {
+		head = wp->next;
+	} else {
+		WP *p = head;
+		while (p && p->next != wp) {
+			p = p->next;
+		}
+		if (p) p->next = wp->next;
+	}
+	wp->next = free_;
+	free_ = wp;
+}
+
+WP* find_wp(int n) {
+	WP *p = head;
+	while (p && p->NO != n) {
+		p = p->next;
+	}
+	return p;
+}
+
+void check_watchpoints() {
+	WP *wp = head;
+	while (wp) {
+		bool success;
+		uint32_t val = expr(wp->expr, &success);
+		if (success && val != wp->old_value) {
+			printf("Watchpoint %d triggered: %s\n", wp->NO, wp->expr);
+			printf("Old value = %u, New value = %u\n", wp->old_value, val);
+			wp->old_value = val;
+			nemu_state = STOP;  
+		}
+		wp = wp->next;
+	}
+}
+
+void print_watchpoints() {
+	WP *p = head;
+	if (!p) {
+		printf("No watchpoints set.\n");
+		return;
+	}
+	while (p) {
+		printf("Watchpoint %d: %s = %u\n", p->NO, p->expr, p->old_value);
+		p = p->next;
+	}
+}
 

@@ -12,12 +12,12 @@ typedef struct watchpoint {
 	uint32_t old_value; 
 
 } WP;
-
+void init_wp_pool();
 WP* new_wp();
 void free_wp(WP *wp);
 WP* find_wp(int n);
 bool check_watchpoints();
 void print_watchpoints();
-void init_wp_pool();
+
 
 #endif

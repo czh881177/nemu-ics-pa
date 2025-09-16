@@ -13,6 +13,8 @@ void init_wp_pool() {
 	for(i = 0; i < NR_WP; i ++) {
 		wp_pool[i].NO = i;
 		wp_pool[i].next = &wp_pool[i + 1];
+		wp_pool[i].expr[0] = '\0';
+		wp_pool[i].old_value = 0;
 	}
 	wp_pool[NR_WP - 1].next = NULL;
 
@@ -22,21 +24,15 @@ void init_wp_pool() {
 
 /* TODO: Implement the functionality of watchpoint */
 
-WP* new_wp(char *expr_str) {   
+WP* new_wp() {   
   if (free_ == NULL) {
     assert(0); 
   }
   WP *wp = free_;
   free_ = free_->next;
 
-  strncpy(wp->expr, expr_str, sizeof(wp->expr) - 1);
-  wp->expr[sizeof(wp->expr) - 1] = '\0'; 
-
-  bool success = true;
-  wp->old_value = expr(expr_str, &success);
-  if (!success) {
-    printf("Bad expression when setting watchpoint %d: %s\n", wp->NO, expr_str);
-  }
+  wp->expr[0] = '\0';
+  wp->old_value = 0;
 
   wp->next = head;
   head = wp;
@@ -53,6 +49,9 @@ void free_wp(WP *wp) {
 		}
 		if (p) p->next = wp->next;
 	}
+	wp->expr[0] = '\0';
+	wp->old_value = 0;
+
 	wp->next = free_;
 	free_ = wp;
 }
@@ -66,19 +65,26 @@ WP* find_wp(int n) {
 }
 
 bool check_watchpoints() {
-  WP *wp = head;
-  while (wp) {
-    bool success = true;
-    uint32_t val = expr(wp->expr, &success);
-    if (success && val != wp->old_value) {
-      printf("Hint watchpoint %d at address 0x%08x\n", wp->NO, cpu.eip);
-      printf("old value = %u\nnew value = %u\n", wp->old_value, val);
-      wp->old_value = val;
-      return true;   
-    }
-    wp = wp->next;
-  }
-  return false;
+	WP *wp = head;
+	while (wp) {
+		bool success = true;
+		uint32_t val = expr(wp->expr, &success);
+		if (!success) {
+			printf("check_watchpoints: failed to evaluate expr '%s' for wp %d\n", wp->expr, wp->NO);
+			wp = wp->next;
+			continue;
+		}
+
+		if (val != wp->old_value) {
+			printf("Hint watchpoint %d at address 0x%08x\n", wp->NO, cpu.eip);
+			printf("old value = %u\nnew value = %u\n", wp->old_value, val);
+
+			wp->old_value = val;
+			return true;
+		}
+		wp = wp->next;
+	}
+	return false;
 }
 
 void print_watchpoints() {

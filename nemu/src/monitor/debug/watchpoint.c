@@ -1,6 +1,7 @@
 #include "monitor/monitor.h"
 #include "monitor/watchpoint.h"
 #include "monitor/expr.h"
+#include "cpu/reg.h"
 
 #define NR_WP 32
 
@@ -54,19 +55,20 @@ WP* find_wp(int n) {
 	return p;
 }
 
-void check_watchpoints() {
-	WP *wp = head;
-	while (wp) {
-		bool success;
-		uint32_t val = expr(wp->expr, &success);
-		if (success && val != wp->old_value) {
-			printf("Watchpoint %d triggered: %s\n", wp->NO, wp->expr);
-			printf("Old value = %u, New value = %u\n", wp->old_value, val);
-			wp->old_value = val;
-			nemu_state = STOP;  
-		}
-		wp = wp->next;
-	}
+bool check_watchpoints() {
+  WP *wp = head;
+  while (wp) {
+    bool success = true;
+    uint32_t val = expr(wp->expr, &success);
+    if (success && val != wp->old_value) {
+      printf("Hint watchpoint %d at address 0x%08x\n", wp->NO, cpu.eip);
+      printf("old value = %u\nnew value = %u\n", wp->old_value, val);
+      wp->old_value = val;
+      return true;   // 发现变化立即返回
+    }
+    wp = wp->next;
+  }
+  return false;
 }
 
 void print_watchpoints() {

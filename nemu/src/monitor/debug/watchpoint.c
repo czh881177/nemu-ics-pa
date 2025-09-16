@@ -22,15 +22,25 @@ void init_wp_pool() {
 
 /* TODO: Implement the functionality of watchpoint */
 
-WP* new_wp() {
-	if (free_ == NULL) {
-		assert(0); 
-	}
-	WP *wp = free_;
-	free_ = free_->next;
-	wp->next = head;
-	head = wp;
-	return wp;
+WP* new_wp(char *expr_str) {   
+  if (free_ == NULL) {
+    assert(0); 
+  }
+  WP *wp = free_;
+  free_ = free_->next;
+
+  strncpy(wp->expr, expr_str, sizeof(wp->expr) - 1);
+  wp->expr[sizeof(wp->expr) - 1] = '\0'; 
+
+  bool success = true;
+  wp->old_value = expr(expr_str, &success);
+  if (!success) {
+    printf("Bad expression when setting watchpoint %d: %s\n", wp->NO, expr_str);
+  }
+
+  wp->next = head;
+  head = wp;
+  return wp;
 }
 
 void free_wp(WP *wp) {
@@ -64,7 +74,7 @@ bool check_watchpoints() {
       printf("Hint watchpoint %d at address 0x%08x\n", wp->NO, cpu.eip);
       printf("old value = %u\nnew value = %u\n", wp->old_value, val);
       wp->old_value = val;
-      return true;   // 发现变化立即返回
+      return true;   
     }
     wp = wp->next;
   }

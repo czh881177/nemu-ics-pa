@@ -144,9 +144,9 @@ static int cmd_x(char *args){
 	for(i = 0;i <n; i ++){
 		if(i%4==0)
 			printf("0x%08x: 0x%08x ",init_address,swaddr_read(init_address,4));
-		else if((i+1)%4==0)printf("0x%08x\n",swaddr_read(init_address,4));
-		else
-			printf("0x%08x ",swaddr_read(init_address,4));
+		else if((i+1)%4==0){printf("0x%08x\n",swaddr_read(init_address,4));}
+		else {
+			printf("0x%08x ",swaddr_read(init_address,4));}
 			init_address += 4;
 	}
 

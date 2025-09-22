@@ -13,6 +13,13 @@
 		asm volatile("mov $1, %%eax; int $0x80" ::: "memory"); \
 	} while(0)
 
+// 使用int $0x80系统调用通知NEMU程序正常结束
+#define HIT_GOOD_TRAP \
+	do { \
+		/* 通过int $0x80系统调用，传入退出码0表示正常结束 */ \
+		asm volatile("mov $0, %%eax; int $0x80" ::: "memory"); \
+	} while(0)
+
 // 断言宏，条件不满足时触发BAD_TRAP
 #define nemu_assert(cond) \
 	do { \
@@ -30,6 +37,11 @@
 	mov $1, %eax; \
 	int $0x80; \
 	concat(label,__LINE__):
+
+// 汇编语言中的HIT_GOOD_TRAP宏
+#define HIT_GOOD_TRAP \
+	mov $0, %eax; \
+	int $0x80
 
 #endif
 

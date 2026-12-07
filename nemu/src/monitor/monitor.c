@@ -1,12 +1,13 @@
 #include "nemu.h"
+#include "loader/elf_loader.h"
 
 #define ENTRY_START 0x100000
 
+// 声明外部变量
+char *exec_file = NULL;
 extern uint8_t entry [];
 extern uint32_t entry_len;
-extern char *exec_file;
 
-void load_elf_tables(int, char *[]);
 void init_regex();
 void init_wp_pool();
 void init_ddr3();
@@ -20,7 +21,7 @@ static void init_log() {
 
 static void welcome() {
 	printf("Welcome to NEMU!\nThe executable is %s.\nFor help, type \"help\"\n",
-			exec_file);
+		exec_file);
 }
 
 void init_monitor(int argc, char *argv[]) {
@@ -75,18 +76,22 @@ static void load_entry() {
 }
 
 void restart() {
-	/* Perform some initialization to restart a program */
+    /* Perform some initialization to restart a program */
 #ifdef USE_RAMDISK
-	/* Read the file with name `argv[1]' into ramdisk. */
-	init_ramdisk();
+    /* Read the file with name `argv[1]' into ramdisk. */
+    init_ramdisk();
+#else
+    /* 使用新的ELF加载器加载程序 */
+    hwaddr_t entry = load_elf(exec_file);
+    cpu.eip = entry;
 #endif
 
-	/* Read the entry code into memory. */
-	load_entry();
+    /* Read the entry code into memory. */
+    // load_entry(); // 注释掉旧的入口代码加载
 
-	/* Set the initial instruction pointer. */
-	cpu.eip = ENTRY_START;
+    /* Set the initial instruction pointer. */
+    // cpu.eip = ENTRY_START; // 使用ELF文件中指定的入口点
 
-	/* Initialize DRAM. */
-	init_ddr3();
+    /* Initialize DRAM. */
+    init_ddr3();
 }

@@ -37,19 +37,19 @@ void do_int3() {
 
 /* Simulate how the CPU works. */
 void cpu_exec(volatile uint32_t n) {
-	if(nemu_state == END) {
-		printf("Program execution has ended. To restart the program, exit NEMU and run again.\n");
-		return;
-	}
-	nemu_state = RUNNING;
+    if(nemu_state == END) {
+        printf("Program execution has ended. To restart the program, exit NEMU and run again.\n");
+        return;
+    }
+    nemu_state = RUNNING;
 
 #ifdef DEBUG
 	volatile uint32_t n_temp = n;
 #endif
 
-	setjmp(jbuf);
+    setjmp(jbuf);
 
-	for(; n > 0; n --) {
+    for(; n > 0; n --) {
 #ifdef DEBUG
 		swaddr_t eip_temp = cpu.eip;
 		if((n & 0xffff) == 0) {
@@ -58,11 +58,11 @@ void cpu_exec(volatile uint32_t n) {
 		}
 #endif
 
-		/* Execute one instruction, including instruction fetch,
-		 * instruction decode, and the actual execution. */
-		int instr_len = exec(cpu.eip);
+        /* Execute one instruction, including instruction fetch,
+         * instruction decode, and the actual execution. */
+        int instr_len = exec(cpu.eip);
 
-		cpu.eip += instr_len;
+        cpu.eip += instr_len;
 
 #ifdef DEBUG
 		print_bin_instr(eip_temp, instr_len);
@@ -73,19 +73,19 @@ void cpu_exec(volatile uint32_t n) {
 		}
 #endif
 
-		/* TODO: check watchpoints here. */
-		if (check_watchpoints()) {
-			nemu_state = STOP;
-			return;
-		}
+        /* 检查观察点 - 如果值发生变化则暂停执行 */
+        if (check_watchpoints()) {
+            nemu_state = STOP;
+            return;
+        }
 
 #ifdef HAS_DEVICE
 		extern void device_update();
 		device_update();
 #endif
 
-		if(nemu_state != RUNNING) { return; }
-	}
+        if(nemu_state != RUNNING) { return; }
+    }
 
-	if(nemu_state == RUNNING) { nemu_state = STOP; }
+    if(nemu_state == RUNNING) { nemu_state = STOP; }
 }
